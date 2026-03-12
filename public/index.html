@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Quiz Arena</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- AUTH SCREEN -->
+        <div class="screen active-screen auth-screen">
+            <div class="glass-panel">
+                <h1 class="logo-title">Quiz Arena</h1>
+                <p class="subtitle">Log in or Sign up</p>
+                <form class="auth-form" onsubmit="handleAuth(event)">
+                    <div class="input-group">
+                        <label class="input-label">Username</label>
+                        <input type="text" class="auth-username" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <input type="password" class="auth-password" required autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn primary-btn btn-animated">Enter Arena</button>
+                    <p class="auth-msg"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- DASHBOARD SCREEN -->
+        <div class="screen dashboard-screen">
+            <div class="glass-panel wide-panel">
+                <h2 class="welcome-text">Welcome, <span class="username-display"></span></h2>
+                <div class="dashboard-actions">
+                    <div class="action-card host-action" onclick="showHostScreen()">
+                        <div class="card-icon host-icon">H</div>
+                        <h3 class="card-title">Host Quiz</h3>
+                        <p class="card-desc">Create questions and challenge others.</p>
+                    </div>
+                    <div class="action-card join-action" onclick="showJoinScreen()">
+                        <div class="card-icon join-icon">J</div>
+                        <h3 class="card-title">Join Quiz</h3>
+                        <p class="card-desc">Enter a 4-digit code to join a live game.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HOST: CREATE QUIZ SCREEN -->
+        <div class="screen create-quiz-screen">
+            <div class="glass-panel tall-panel create-panel">
+                <h2 class="panel-header">Create Your Quiz</h2>
+                <div class="questions-list"></div>
+                
+                <div class="add-question-box glass-card">
+                    <h3 class="box-header">Add Question</h3>
+                    <input type="text" class="question-title-input input-field" placeholder="Enter question text">
+                    <div class="options-container">
+                        <div class="option-row">
+                            <input type="checkbox" class="is-correct input-checkbox" title="Mark as correct">
+                            <input type="text" class="option-text input-field" placeholder="Option 1">
+                        </div>
+                        <div class="option-row">
+                            <input type="checkbox" class="is-correct input-checkbox" title="Mark as correct">
+                            <input type="text" class="option-text input-field" placeholder="Option 2">
+                        </div>
+                    </div>
+                    <button type="button" class="btn outline-btn small-btn" onclick="addOptionField()">Add Option</button>
+                    
+                    <div class="time-group">
+                        <label class="input-label">Time Limit (seconds):</label>
+                        <input type="number" class="time-limit-input input-field" value="15" min="5" max="120">
+                    </div>
+                    
+                    <button type="button" class="btn primary-btn add-btn" onclick="addQuestionToList()">Add Question to Quiz</button>
+                </div>
+
+                <div class="quiz-actions row-actions">
+                    <button type="button" class="btn text-btn" onclick="goBackToDashboard()">Cancel</button>
+                    <button type="button" class="btn primary-btn generate-btn" onclick="generateQuiz()" disabled>Generate Quiz OTP</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HOST: WAITING LOBBY SCREEN -->
+        <div class="screen host-waiting-screen">
+            <div class="glass-panel text-center">
+                <h2 class="panel-header">Quiz Hosted Successfully</h2>
+                <div class="otp-display-box highlight-box">
+                    <p class="instruction-text">Players can join using this OTP</p>
+                    <div class="otp-text super-large-text"></div>
+                </div>
+                <div class="players-joined info-section">
+                    <h3 class="box-header">Players Joined (<span class="player-count">0</span>)</h3>
+                    <ul class="player-list-ui reset-list"></ul>
+                </div>
+                <button type="button" class="btn primary-btn start-quiz-btn" onclick="startQuiz()">Start Quiz Now</button>
+            </div>
+        </div>
+
+        <!-- PLAYER: JOIN QUIZ SCREEN -->
+        <div class="screen join-quiz-screen">
+            <div class="glass-panel center-panel">
+                <h2 class="panel-header">Join Live Quiz</h2>
+                <form class="join-form" onsubmit="handleJoinQuiz(event)">
+                    <div class="input-group">
+                        <label class="input-label">Enter 4-Digit OTP</label>
+                        <input type="text" class="join-otp input-field large-input center-text" maxlength="4" pattern="\d{4}" required autocomplete="off" placeholder="0000">
+                    </div>
+                    <div class="quiz-actions row-actions mt-gap">
+                        <button type="button" class="btn text-btn" onclick="goBackToDashboard()">Cancel</button>
+                        <button type="submit" class="btn primary-btn">Enter Lobby</button>
+                    </div>
+                    <p class="join-msg error-msg"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- PLAYER: WAITING LOBBY SCREEN -->
+        <div class="screen player-waiting-screen">
+            <div class="glass-panel text-center">
+                <div class="loader-spinner animate-spin"></div>
+                <h2 class="panel-header mt-gap">Waiting for Host</h2>
+                <p class="normal-text mb-gap">You have joined successfully. The game will start when the host is ready.</p>
+            </div>
+        </div>
+
+        <!-- ACTIVE QUIZ SCREEN -->
+        <div class="screen active-quiz-screen">
+            <div class="glass-panel quiz-panel wide-panel auto-height">
+                <div class="quiz-header row-between">
+                    <span class="question-tracker badge-pill">Question 1/5</span>
+                    <div class="timer-box warning-badge">Time Left: <span class="time-left fw-bold"></span>s</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill"></div>
+                </div>
+                <h2 class="active-question-text question-headline"></h2>
+                <div class="options-grid grid-layout"></div>
+                <button class="btn primary-btn submit-answer-btn full-width mt-gap" onclick="submitAnswer()">Lock Answer</button>
+                <p class="wait-next-msg info-text text-center mt-gap"></p>
+            </div>
+        </div>
+
+        <!-- LEADERBOARD SCREEN -->
+        <div class="screen leaderboard-screen">
+            <div class="glass-panel wide-panel">
+                <h2 class="panel-header text-center glow-text">Quiz Finished Leadarboard</h2>
+                <div class="leaderboard-container mt-gap">
+                    <table class="leaderboard-table full-width text-left">
+                        <thead>
+                            <tr>
+                                <th class="pad-cell border-bottom">Rank</th>
+                                <th class="pad-cell border-bottom">Player</th>
+                                <th class="pad-cell border-bottom">Score</th>
+                                <th class="pad-cell border-bottom">Response Time</th>
+                            </tr>
+                        </thead>
+                        <tbody class="leaderboard-body">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="center-content mt-gap">
+                    <button class="btn primary-btn btn-animated" onclick="goBackToDashboard()">Return to Dashboard</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
